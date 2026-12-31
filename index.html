@@ -22,9 +22,24 @@ html,body{margin:0;padding:0;height:100%;background:#05080f;overflow:hidden;
 #again{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));
   background:rgba(10,16,28,.62);color:#ffe3a0;border:1px solid rgba(255,214,120,.42);
   border-radius:999px;padding:9px 20px;font-size:15px;font-family:inherit;cursor:pointer;z-index:4}
-#mk{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));
-  background:rgba(10,16,28,.42);color:#b9ccea;border:1px solid rgba(160,190,255,.26);
-  border-radius:999px;padding:6px 13px;font-size:12.5px;font-family:inherit;cursor:pointer;z-index:4}
+#mk{position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc(14px + env(safe-area-inset-bottom));
+  background:rgba(12,20,34,.72);color:#ffe3a0;border:1px solid rgba(255,214,120,.45);
+  border-radius:999px;padding:11px 22px;font-size:15.5px;font-weight:700;
+  font-family:inherit;cursor:pointer;z-index:7;backdrop-filter:blur(6px)}
+#again{bottom:calc(66px + env(safe-area-inset-bottom))}
+#ch{position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;
+  color:rgba(255,226,160,.78);font-size:13.5px;letter-spacing:.06em;
+  text-decoration:none;font-family:inherit;
+  text-shadow:0 1px 3px rgba(0,0,0,.6);opacity:0;transition:opacity 1.6s ease}
+#ch.on{opacity:1}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 0}
+.chips button{background:#1b2540;color:#cfe0ff;border:1px solid #2d3b58;border-radius:999px;
+  padding:7px 13px;font-size:13px;cursor:pointer;font-family:inherit}
+.stepno{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;
+  background:#ffd977;color:#2a2000;border-radius:50%;font-weight:800;font-size:13px;margin-right:6px}
+#out{font-size:13px}
 #panel{position:fixed;inset:0;background:#0b1120;color:#e6edf8;overflow:auto;z-index:20;
   display:none;padding:18px 16px calc(28px + env(safe-area-inset-bottom));
   font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif}
@@ -51,14 +66,27 @@ html,body{margin:0;padding:0;height:100%;background:#05080f;overflow:hidden;
   <div id="open">열기</div>
   <div id="tap"></div>
   <button id="again" hidden>다시 보기</button>
-  <button id="mk">만들기</button>
+  <button id="mk">✏️ 글 고치기</button>
+  <a id="ch" href="https://www.youtube.com/channel/UCuISr2IZpRIlmtdhBLu2C8Q"
+     target="_blank" rel="noopener" hidden>60AI만들기</a>
 </div>
 
 <div id="panel">
-  <h2>드론쇼 신년카드 만들기</h2>
-  <div class="row"><label>첫 줄 (크게)</label><input type="text" id="i1" maxlength="12"></div>
-  <div class="row"><label>둘째 줄</label><input type="text" id="i2" maxlength="24"></div>
-  <div class="row"><label>셋째 줄</label><input type="text" id="i3" maxlength="24"></div>
+  <h2>드론쇼 카드 만들기</h2>
+  <div class="row">
+    <label><span class="stepno">1</span>글을 고칩니다</label>
+    <input type="text" id="i1" maxlength="12" placeholder="첫 줄 — 크게 (예: 2027)">
+  </div>
+  <div class="row"><input type="text" id="i2" maxlength="24" placeholder="둘째 줄"></div>
+  <div class="row"><input type="text" id="i3" maxlength="24" placeholder="셋째 줄">
+    <div class="chips">
+      <button type="button" data-a="2027" data-b="새해 복 많이 받으시고" data-c="건강하세요">새해</button>
+      <button type="button" data-a="생일 축하" data-b="오래오래" data-c="건강하세요">생일</button>
+      <button type="button" data-a="고맙습니다" data-b="올 한 해" data-c="애쓰셨습니다">감사</button>
+      <button type="button" data-a="축 결혼" data-b="두 분의 앞날에" data-c="늘 꽃길만">결혼</button>
+    </div>
+    <p class="hint" style="margin-top:7px">「새해」와 「복」은 빨간 불빛으로 나옵니다.</p>
+  </div>
   <div class="row"><label>글씨체</label><select id="ifont">
     <option value="g">고운바탕 — 부드러운 엽서체</option>
     <option value="m">나눔명조 — 단정한 붓결</option>
@@ -85,14 +113,17 @@ html,body{margin:0;padding:0;height:100%;background:#05080f;overflow:hidden;
   <div class="row"><label>빠르기 — <span id="pv"></span></label>
     <input type="range" id="ispd" min="60" max="180" step="10"></div>
   <div class="btns">
-    <button class="b1" id="bPrev">미리 보기</button>
-    <button class="b2" id="bLink">보내기 주소 만들기</button>
+    <button class="b1" id="bPrev"><span class="stepno">2</span>미리 보기</button>
+  </div>
+  <div class="btns">
+    <button class="b1" id="bLink" style="background:#7ee0a8"><span class="stepno">3</span>주소 복사하기</button>
     <button class="b2" id="bClose">닫기</button>
   </div>
   <div id="out"></div>
-  <p class="hint">주소를 메신저에 붙여 보내시면, 받으신 분이 「열기」를 누르는 순간 드론이 날아오릅니다.<br>
-  사진과 글은 이 기기 안에서만 처리됩니다. 밖으로 나가지 않습니다.</p>
-  <div class="ver">드론쇼 신년카드 <b style="color:#79b0ff">v2.4.0</b> &middot; 2027-01-01<br>60AI만들기</div>
+  <p class="hint">복사한 주소를 메신저에 붙여 보내시면, 받으신 분이 「열기」를 누르는 순간 드론이 날아오릅니다.<br>
+  주소에 한글이 들어가도 영문·숫자로 바뀌어 담기므로 복사·붙여넣기로 안 깨집니다.<br>
+  글은 이 기기 안에서만 처리됩니다. 밖으로 나가지 않습니다.</p>
+  <div class="ver">드론쇼 신년카드 <b style="color:#79b0ff">v2.6.0</b> &middot; 2027-01-01<br>60AI만들기</div>
 </div>
 
 <script>
@@ -121,6 +152,8 @@ function readURL(){
   return o;
 }
 var S = readURL();
+var IS_CARD = (function(){ var q=new URLSearchParams(location.search);
+  return q.has('a')||q.has('b')||q.has('c'); })();
 
 /* ===== 바탕 ===== */
 var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -441,7 +474,10 @@ function step(ts){
     ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
   }
 
-  if(T>TL.done && again.hidden) again.hidden=false;
+  if(T>TL.done && again.hidden){ again.hidden=false;
+    var ch=document.getElementById('ch');
+    if(ch){ ch.hidden=false; setTimeout(function(){ ch.classList.add('on'); },60);
+      if(!IS_CARD) ch.style.bottom='calc(118px + env(safe-area-inset-bottom))'; } }
   requestAnimationFrame(step);
 }
 
@@ -458,7 +494,9 @@ function start(){
 }
 tap.addEventListener('click',start);
 openTxt.addEventListener('click',start);
-again.addEventListener('click',function(){ tap.style.display='block'; start(); });
+again.addEventListener('click',function(){ tap.style.display='block';
+  var ch=document.getElementById('ch'); if(ch){ ch.classList.remove('on'); ch.hidden=true; }
+  start(); });
 
 /* ===== 만들기 화면 ===== */
 var panel=document.getElementById('panel');
@@ -481,14 +519,20 @@ function grab(){ S.l1=i1.value||' ';S.l2=i2.value||' ';S.l3=i3.value||' ';
 document.getElementById('bPrev').onclick=function(){
   grab(); loadBG(); panel.style.display='none';
   setTimeout(start,420); };
+document.querySelectorAll('.chips button').forEach(function(b){
+  b.onclick=function(){ i1.value=b.dataset.a; i2.value=b.dataset.b; i3.value=b.dataset.c; }; });
 document.getElementById('bLink').onclick=function(){
   grab();
   var q=new URLSearchParams({a:S.l1,b:S.l2,c:S.l3,f:S.f,g:S.bg,k:S.col,n:S.n,z:S.size,p:S.spd});
   var url=location.origin+location.pathname+'?'+q.toString();
-  var o=document.getElementById('out'); o.style.display='block'; o.textContent=url;
+  var o=document.getElementById('out'); o.style.display='block';
+  o.innerHTML='<b style="color:#ffd977">이 주소를 메신저에 붙여 보내십시오</b><br>'+url;
   if(navigator.clipboard) navigator.clipboard.writeText(url).then(function(){
-    o.textContent='복사했습니다 ✓\n'+url; },function(){}); };
+    o.innerHTML='<b style="color:#7ee0a8">복사했습니다 ✓ 메신저에 붙여 넣으십시오</b><br>'+url;
+  },function(){
+    o.innerHTML='<b style="color:#ffd977">아래 주소를 길게 눌러 복사하십시오</b><br>'+url; }); };
 
+if(IS_CARD){ var mkb=document.getElementById('mk'); if(mkb) mkb.style.display='none'; }
 window.addEventListener('resize',resize);
 loadBG();
 if(document.fonts && document.fonts.ready){

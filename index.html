@@ -103,8 +103,8 @@ html,body{margin:0;padding:0;height:100%;background:#05080f;overflow:hidden;
       <button type="button" data-a="축 결혼" data-b="두 분의 앞날에" data-c="늘 꽃길만" data-d="가득하기를">결혼</button>
     </div>
     <p class="hint" style="margin-top:7px">「새해」와 「복」은 빨간 불빛으로 나옵니다.<br>
-    <b style="color:#ffd977">글자 수 — 1줄 9자 · 2줄 7자 · 3줄 11자 · 4줄 9자</b> 까지가 가장 또렷합니다.<br>
-    (2줄이 제일 크고, 3줄이 제일 작습니다 · 넘으면 글씨가 저절로 작아집니다)</p>
+    <b style="color:#ffd977">가장 또렷 — 1줄 9자 · 2줄 7자 · 3줄 11자 · 4줄 9자</b><br>
+    <b style="color:#9fe0b8">넣을 수 있는 최대 — 각 줄 15자</b> (넘치면 글씨가 작아지고 불빛도 같이 작아집니다)</p>
   </div>
   <div class="row"><label>글씨체</label><select id="ifont">
     <option value="g">고운바탕 — 부드러운 엽서체</option>
@@ -149,7 +149,7 @@ html,body{margin:0;padding:0;height:100%;background:#05080f;overflow:hidden;
   <p class="hint">복사한 주소를 메신저에 붙여 보내시면, 받으신 분이 「열기」를 누르는 순간 드론이 날아오릅니다.<br>
   주소에 한글이 들어가도 영문·숫자로 바뀌어 담기므로 복사·붙여넣기로 안 깨집니다.<br>
   글은 이 기기 안에서만 처리됩니다. 밖으로 나가지 않습니다.</p>
-  <div class="ver">드론쇼 신년카드 <b style="color:#79b0ff">v4.3.0</b> &middot; 2027-01-01<br>60AI만들기</div>
+  <div class="ver">드론쇼 신년카드 <b style="color:#79b0ff">v4.4.0</b> &middot; 2027-01-01<br>60AI만들기</div>
 </div>
 
 <script>
@@ -272,7 +272,9 @@ function sampleImg(im, k){
 }
 /* 네 줄을 한 자리에 고정해 두고, 줄마다 점을 따로 뽑는다
    → 줄이 늘어나도 앞 줄은 한 점도 안 움직인다 (원 샷처럼 이어짐) */
+var fsMin=999, dotK=1;
 function sampleLines(lines, scale){
+  fsMin=999;
   var w=Math.max(240,Math.round(W)), h=Math.max(240,Math.round(H));
   off.width=w; off.height=h; octx.clearRect(0,0,w,h);
   octx.textAlign='left'; octx.textBaseline='middle';
@@ -283,8 +285,9 @@ function sampleLines(lines, scale){
     var fs=Math.round(base*L.k*scale);
     octx.font='700 '+fs+'px '+FONTS[S.f];
     var m=octx.measureText(L.t).width;
-    if(m>w*0.90){ fs=Math.round(fs*(w*0.90)/m); octx.font='700 '+fs+'px '+FONTS[S.f];
+    if(m>w*0.94){ fs=Math.round(fs*(w*0.94)/m); octx.font='700 '+fs+'px '+FONTS[S.f];
                   m=octx.measureText(L.t).width; }
+    if(fs<fsMin) fsMin=fs;
     var red=redFlags(L.t), cx0=w/2-m/2;
     y+=(base*L.k*scale)/2;
     band.push([y-(base*L.k*scale)/2, y+(base*L.k*scale)/2]);
@@ -294,12 +297,13 @@ function sampleLines(lines, scale){
     y+=(base*L.k*scale)/2+base*0.034*scale; }
   var dat=octx.getImageData(0,0,w,h).data, ink=0;
   for(var i=3;i<dat.length;i+=4) if(dat[i]>140) ink++;
-  var step=Math.max(2,Math.round(Math.sqrt(ink/Math.max(300,S.n))));
+  var step=Math.max(2,Math.round(Math.sqrt(ink/Math.max(300,S.n))*0.94));
   var out=[]; for(var i=0;i<lines.length;i++) out.push([]);
   for(var yy=0;yy<h;yy+=step) for(var xx=0;xx<w;xx+=step){
     var o4=(yy*w+xx)*4; if(dat[o4+3]<=140) continue;
     for(var i=0;i<band.length;i++)
       if(yy>=band[i][0]-2 && yy<=band[i][1]+2){ out[i].push([xx,yy,dat[o4+1]<110?1:0]); break; } }
+  dotK=Math.max(0.70, Math.min(1, fsMin/46));
   for(var i=0;i<out.length;i++){ var q=out[i];
     for(var j=q.length-1;j>0;j--){ var k2=(Math.random()*(j+1))|0,t2=q[j]; q[j]=q[k2]; q[k2]=t2; } }
   return out;
@@ -314,7 +318,7 @@ function samplePoints(lines, scale){
     var fs=Math.round(base*L.k*scale);
     octx.font='700 '+fs+'px '+FONTS[S.f];
     var m=octx.measureText(L.t).width;
-    if(m>w*0.90){ fs=Math.round(fs*(w*0.90)/m); octx.font='700 '+fs+'px '+FONTS[S.f];
+    if(m>w*0.94){ fs=Math.round(fs*(w*0.94)/m); octx.font='700 '+fs+'px '+FONTS[S.f];
                   m=octx.measureText(L.t).width; }
     var red=redFlags(L.t);
     var cx0=w/2-m/2;
@@ -546,13 +550,17 @@ function step(ts){
     } else { p.cf=0; }
 
     var fl=0.90+0.10*Math.sin(T/320+p.ph*3);
-    var s=(0.85+1.05*p.on)*fl;
-    var al=Math.min(1,p.on*0.86)*fl;
-    if(p.cf>0.001){
-      ctx.globalAlpha=al*(1-p.cf); ctx.drawImage(SPRITES[p.ck],p.x-s,p.y-s,s*2,s*2);
-      ctx.globalAlpha=al*p.cf;     ctx.drawImage(SPRITES[p.ck2],p.x-s,p.y-s,s*2,s*2);
-    } else {
-      ctx.globalAlpha=al; ctx.drawImage(SPRITES[p.ck],p.x-s,p.y-s,s*2,s*2);
+    var small=(phase>=3)?dotK:1;
+    var s=(0.85+1.05*p.on)*fl*small;
+    var al=Math.min(1,p.on*0.86*(small<1?1/small:1))*fl;
+    var rep=(small<0.92)?2:1;              /* 작을수록 겹쳐 그려 진하게 */
+    for(var q=0;q<rep;q++){
+      if(p.cf>0.001){
+        ctx.globalAlpha=al*(1-p.cf); ctx.drawImage(SPRITES[p.ck],p.x-s,p.y-s,s*2,s*2);
+        ctx.globalAlpha=al*p.cf;     ctx.drawImage(SPRITES[p.ck2],p.x-s,p.y-s,s*2,s*2);
+      } else {
+        ctx.globalAlpha=al; ctx.drawImage(SPRITES[p.ck],p.x-s,p.y-s,s*2,s*2);
+      }
     }
   }
 

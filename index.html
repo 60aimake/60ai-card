@@ -121,8 +121,13 @@ html,body{margin:0;padding:0;height:100%;background:#05080f;overflow:hidden;
     <div id="picRow" style="display:none;margin-top:8px">
       <input type="file" id="ipic" accept="image/*"
         style="width:100%;font-size:14px;color:#cfe0ff">
-      <p class="hint" style="margin-top:6px">사진은 이 기기에서만 쓰입니다.<br>
-      ⚠️ 내 사진은 <b>보내는 주소에 담기지 않습니다.</b> 받는 분께는 백두산 설경으로 보입니다.</p>
+      <p id="picNote" class="hint" style="margin-top:6px;color:#9fe0b8"></p>
+      <p class="hint" style="margin-top:4px">
+      <b style="color:#ffd977">배경을 내 사진으로 바꿀 수 있습니다.</b><br>
+      가족 사진 · 여행 사진 · 가게 사진 — 그 위에 드론이 글씨를 씁니다.<br>
+      세로로 긴 사진이 가장 잘 맞습니다.<br>
+      사진은 이 기기 안에만 담기고, <b>다음에 열어도 그대로</b> 있습니다.<br>
+      ⚠️ 보내는 주소에는 <b>안 담깁니다.</b> 받는 분께는 백두산 설경으로 보입니다.</p>
     </div>
   </div>
   <div class="row"><label>불빛 색</label><select id="icol">
@@ -140,6 +145,7 @@ html,body{margin:0;padding:0;height:100%;background:#05080f;overflow:hidden;
     <input type="range" id="ispd" min="60" max="180" step="10"></div>
   <div class="btns">
     <button class="b1" id="bPrev"><span class="stepno">2</span>저장하고 보기</button>
+    <button class="b2" id="bLoad">저장한 것 불러오기</button>
   </div>
   <div class="btns">
     <button class="b1" id="bLink" style="background:#7ee0a8"><span class="stepno">3</span>주소 복사해 보내기</button>
@@ -149,7 +155,7 @@ html,body{margin:0;padding:0;height:100%;background:#05080f;overflow:hidden;
   <p class="hint">복사한 주소를 메신저에 붙여 보내시면, 받으신 분이 「열기」를 누르는 순간 드론이 날아오릅니다.<br>
   주소에 한글이 들어가도 영문·숫자로 바뀌어 담기므로 복사·붙여넣기로 안 깨집니다.<br>
   글은 이 기기 안에서만 처리됩니다. 밖으로 나가지 않습니다.</p>
-  <div class="ver">드론쇼 신년카드 <b style="color:#79b0ff">v4.4.0</b> &middot; 2027-01-01<br>60AI만들기</div>
+  <div class="ver">드론쇼 신년카드 <b style="color:#79b0ff">v4.5.0</b> &middot; 2027-01-01<br>60AI만들기</div>
 </div>
 
 <script>
@@ -178,9 +184,26 @@ function readURL(){
   if(q.has('p')) o.spd = Math.max(50, Math.min(200, +q.get('p')||100));
   return o;
 }
+var SKEY='nycard_v1', myPicData=null;
+function saveAll(){
+  try{ localStorage.setItem(SKEY, JSON.stringify({
+    l1:S.l1,l2:S.l2,l3:S.l3,l4:S.l4,f:S.f,bg:S.bg,col:S.col,
+    n:S.n,size:S.size,spd:S.spd,pic:myPicData||null })); return true;
+  }catch(e){ return false; }
+}
+function loadAll(){
+  try{ var j=JSON.parse(localStorage.getItem(SKEY)||'null'); if(!j) return null; return j; }
+  catch(e){ return null; }
+}
 var S = readURL();
+var SAVED = loadAll();
 var IS_CARD = (function(){ var q=new URLSearchParams(location.search);
   return q.has('a')||q.has('b')||q.has('c')||q.has('d'); })();
+if(!IS_CARD && SAVED){                     /* 지난번에 저장한 것을 되살린다 */
+  ['l1','l2','l3','l4','f','bg','col','n','size','spd'].forEach(function(k){
+    if(SAVED[k]!==undefined && SAVED[k]!==null) S[k]=SAVED[k]; });
+  if(SAVED.pic){ myPicData=SAVED.pic; }
+}
 
 /* ===== 바탕 ===== */
 var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -196,6 +219,9 @@ function resize(){
 function load(src, cb){ if(!src){cb(null);return;} var i=new Image();
   i.onload=function(){cb(i);}; i.onerror=function(){cb(null);}; i.src=src; }
 var myPic=null;
+(function(){ if(myPicData){ var im=new Image();
+  im.onload=function(){ myPic=im; if(S.bg==='mine'){ img1=im; placeOpen(); } };
+  im.src=myPicData; } })();
 function loadBG(){
   img1=null; img2=null;
   if(S.bg==='mine' && myPic){ img1=myPic; placeOpen(); if(!sheepImg) load(SHEEP_SRC,function(i){sheepImg=i;}); return; }
@@ -680,8 +706,16 @@ document.getElementById('ipic').addEventListener('change',function(ev){
   var f=ev.target.files && ev.target.files[0]; if(!f) return;
   var rd=new FileReader();
   rd.onload=function(){ var im=new Image();
-    im.onload=function(){ myPic=im; ibg.value='mine';
-      document.getElementById('picRow').style.display='block'; };
+    im.onload=function(){
+      var mx=1200, k=Math.min(1, mx/Math.max(im.width,im.height));
+      var cc=document.createElement('canvas');
+      cc.width=Math.round(im.width*k); cc.height=Math.round(im.height*k);
+      cc.getContext('2d').drawImage(im,0,0,cc.width,cc.height);
+      myPicData=cc.toDataURL('image/jpeg',0.82);
+      var im2=new Image(); im2.onload=function(){ myPic=im2; }; im2.src=myPicData;
+      ibg.value='mine'; document.getElementById('picRow').style.display='block';
+      document.getElementById('picNote').textContent='사진을 넣었습니다 ✓ ('+cc.width+'×'+cc.height+')';
+    };
     im.src=rd.result; };
   rd.readAsDataURL(f); });
 document.getElementById('chMake').onclick=function(e){ e.preventDefault();
@@ -693,13 +727,24 @@ function grab(){ S.l1=i1.value||' ';S.l2=i2.value||' ';S.l3=i3.value||' ';S.l4=i
   S.n=+inum.value;S.size=+isize.value;S.spd=+ispd.value;
   SPD=100/S.spd; timeline(); }
 document.getElementById('bPrev').onclick=function(){
-  grab(); loadBG(); panel.style.display='none';
+  grab(); var ok=saveAll(); loadBG(); panel.style.display='none';
+  if(!ok) setTimeout(function(){ alert('사진이 너무 커서 저장하지 못했습니다. 글은 저장됐습니다.'); },300);
   setTimeout(start,420); };
+document.getElementById('bLoad').onclick=function(){
+  var j=loadAll();
+  if(!j){ alert('저장해 둔 것이 없습니다.'); return; }
+  ['l1','l2','l3','l4','f','bg','col','n','size','spd'].forEach(function(k){
+    if(j[k]!==undefined && j[k]!==null) S[k]=j[k]; });
+  if(j.pic){ myPicData=j.pic; var im=new Image();
+    im.onload=function(){ myPic=im; }; im.src=j.pic; }
+  fill();
+  document.getElementById('picNote').textContent = j.pic ? '저장해 둔 사진을 불러왔습니다 ✓' : '';
+};
 document.querySelectorAll('.chips button').forEach(function(b){
   b.onclick=function(){ i1.value=b.dataset.a; i2.value=b.dataset.b;
     i3.value=b.dataset.c; i4.value=b.dataset.d; }; });
 document.getElementById('bLink').onclick=function(){
-  grab();
+  grab(); saveAll();
   var q=new URLSearchParams({a:S.l1,b:S.l2,c:S.l3,d:S.l4,f:S.f,g:S.bg,k:S.col,n:S.n,z:S.size,p:S.spd});
   var url=location.origin+location.pathname+'?'+q.toString();
   var o=document.getElementById('out'); o.style.display='block';

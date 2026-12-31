@@ -15,10 +15,11 @@ html,body{margin:0;padding:0;height:100%;background:#05080f;overflow:hidden;
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #tap{position:absolute;inset:0;z-index:5;cursor:pointer;background:transparent}
 #open{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-50%);
-  color:#ff4d4d;font-size:17px;font-weight:700;letter-spacing:.14em;
-  text-shadow:0 0 10px rgba(255,60,60,.75),0 1px 2px rgba(0,0,0,.6);
+  color:#ffffff;font-size:8.5px;font-weight:700;letter-spacing:.16em;
+  text-shadow:0 0 7px rgba(255,255,255,.85),0 1px 2px rgba(0,0,0,.75);
   animation:bl 1.7s ease-in-out infinite}
 @keyframes bl{0%,100%{opacity:1}50%{opacity:.35}}
+#again,#chMake{width:17px!important;height:17px!important}
 #again,#chMake{position:absolute;z-index:7;width:34px;height:34px;padding:0;
   background:none;border:0;cursor:pointer;text-decoration:none;
   transform:translate(-50%,-50%);opacity:0;transition:opacity 1.2s ease}
@@ -70,19 +71,18 @@ html,body{margin:0;padding:0;height:100%;background:#05080f;overflow:hidden;
   <div id="open">열기</div>
   <div id="tap"></div>
   <button id="again" hidden aria-label="다시 보기" title="다시 보기">
-    <svg viewBox="0 0 48 48"><g fill="none" stroke="#6d6358" stroke-width="3.2"
-      stroke-linecap="round" stroke-linejoin="round">
-      <path d="M4 24s7.5-11 20-11 20 11 20 11-7.5 11-20 11S4 24 4 24z"/></g>
-      <circle cx="24" cy="24" r="6.6" fill="#7b7064"/>
-      <circle cx="26.2" cy="21.6" r="2.3" fill="#231d16"/></svg>
+    <svg viewBox="0 0 48 48">
+      <path d="M4 24s7.5-11 20-11 20 11 20 11-7.5 11-20 11S4 24 4 24z" fill="#9b9b9b"/>
+      <circle cx="24" cy="24" r="7.2" fill="#303030"/>
+      <circle cx="26.4" cy="21.4" r="2.4" fill="#d2d2d2"/></svg>
   </button>
   <button id="mk">✏️ 글 고치기</button>
   <a id="chMake" href="./" hidden aria-label="나도 카드 만들기" title="나도 카드 만들기">
     <svg viewBox="0 0 48 48">
-      <path d="M6 24h36v14a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="#5d5447" stroke="#847868" stroke-width="2.4"/>
-      <path d="M6 24c0-8 8-12 18-12s18 4 18 12z" fill="#6e6454" stroke="#847868" stroke-width="2.4"/>
-      <rect x="20.5" y="20" width="7" height="12" rx="2" fill="#2e2619"/>
-      <circle cx="24" cy="25.5" r="1.9" fill="#9a8d79"/></svg>
+      <path d="M6 24h36v14a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="#ffffff" stroke="#d8d8d8" stroke-width="2.4"/>
+      <path d="M6 24c0-8 8-12 18-12s18 4 18 12z" fill="#f2f2f2" stroke="#d8d8d8" stroke-width="2.4"/>
+      <rect x="20.5" y="20" width="7" height="12" rx="2" fill="#9a9a9a"/>
+      <circle cx="24" cy="25.5" r="1.9" fill="#ffffff"/></svg>
   </a>
   <a id="chTube" href="https://www.youtube.com/channel/UCuISr2IZpRIlmtdhBLu2C8Q"
      target="_blank" rel="noopener" hidden>60AI만들기</a>
@@ -140,7 +140,7 @@ html,body{margin:0;padding:0;height:100%;background:#05080f;overflow:hidden;
   <p class="hint">복사한 주소를 메신저에 붙여 보내시면, 받으신 분이 「열기」를 누르는 순간 드론이 날아오릅니다.<br>
   주소에 한글이 들어가도 영문·숫자로 바뀌어 담기므로 복사·붙여넣기로 안 깨집니다.<br>
   글은 이 기기 안에서만 처리됩니다. 밖으로 나가지 않습니다.</p>
-  <div class="ver">드론쇼 신년카드 <b style="color:#79b0ff">v3.0.0</b> &middot; 2027-01-01<br>60AI만들기</div>
+  <div class="ver">드론쇼 신년카드 <b style="color:#79b0ff">v3.2.0</b> &middot; 2027-01-01<br>60AI만들기</div>
 </div>
 
 <script>
@@ -202,7 +202,7 @@ function at(nx,ny){
   return { x:W*nx, y:H*(0.10+ny*0.86) };
 }
 function placeOpen(){
-  var el=document.getElementById('open'), q=at(0.486,0.690);
+  var el=document.getElementById('open'), q=at(0.498,0.843);
   el.style.left=q.x+'px'; el.style.top=q.y+'px';
   var L=at(0.506,0.774), R=at(0.491,0.912);   /* 위=눈 · 아래=보물(바위와 눈 경계) */
   var a=document.getElementById('again'), m=document.getElementById('chMake');

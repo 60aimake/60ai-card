@@ -92,7 +92,7 @@ html,body{margin:0;padding:0;height:100%;background:#05080f;overflow:hidden;
   <div id="out"></div>
   <p class="hint">주소를 메신저에 붙여 보내시면, 받으신 분이 「열기」를 누르는 순간 드론이 날아오릅니다.<br>
   사진과 글은 이 기기 안에서만 처리됩니다. 밖으로 나가지 않습니다.</p>
-  <div class="ver">드론쇼 신년카드 <b style="color:#79b0ff">v2.3.0</b> &middot; 2027-01-01<br>60AI만들기</div>
+  <div class="ver">드론쇼 신년카드 <b style="color:#79b0ff">v2.4.0</b> &middot; 2027-01-01<br>60AI만들기</div>
 </div>
 
 <script>
@@ -251,7 +251,7 @@ CORDER.forEach(function(k){ SPRITES[k]=makeSprite(COLS[k]); });
 /* ===== 때 나누기 ===== */
 var SPD=100/S.spd, TL={};
 function timeline(){
-  TL={ flash:100, fade:500*SPD, dragon:500*SPD, lift:600*SPD,
+  TL={ flash:50, fade:380*SPD, dragon:380*SPD, lift:430*SPD,
        sheep:1800*SPD, zoom:2100*SPD, word1:4800*SPD, word2:7300*SPD,
        back:10800*SPD, last:12300*SPD, done:14500*SPD };
 }
@@ -273,13 +273,16 @@ function pickCol(){ return (S.col==='mix')?CORDER[(Math.random()*CORDER.length)|
 function newDrone(i,n){
   return { x:0,y:0,tx:0,ty:0,bx:0,by:0,vx:0,vy:0,
            d:Math.random(), u:i/n, ph:Math.random()*6.28, on:0, act:1,
-           ck:pickCol(), ck2:'gold', cf:0, fix:null };
+           ck:pickCol(), ck2:'gold', cf:0, fix:null, stag:Math.random(), mt:0 };
 }
 function assign(si){
   var pts=scenes[si], cw=off.width, ch=off.height;
   for(var i=0;i<points.length;i++){ var p=points[i];
     if(i<pts.length){ p.bx=pts[i][0]-cw/2; p.by=pts[i][1]-ch/2; p.act=1; p.fix=pts[i][2]?'red':null; }
-    else { p.bx=(Math.random()-0.5)*cw*1.6; p.by=ch*0.9+Math.random()*ch*0.4; p.act=0; p.fix=null; } }
+    else { p.bx=(Math.random()-0.5)*cw*1.6; p.by=ch*0.9+Math.random()*ch*0.4; p.act=0; p.fix=null; }
+    p.mt=T;
+    p.stag=0.22*Math.random() + 0.78*Math.min(1,Math.max(0,(p.bx+cw*0.5)/cw));
+  }
 }
 function cam(){
   var z,cy;
@@ -288,7 +291,8 @@ function cam(){
     var k=Math.min(1,Math.max(0,(T-TL.zoom)/(1600*SPD))); k=1-Math.pow(1-k,3);
     z=ZFAR+(1-ZFAR)*k; cy=YFAR+(NEAR.y-YFAR)*k;
   } else { z=1; cy=NEAR.y; }
-  return {z:z, cy:cy*H};
+  return { z: z*(1+0.016*Math.sin(T/3100)),
+           cy: cy*H + H*0.009*Math.sin(T/4300) };
 }
 
 /* 용이 지나는 길 */
@@ -353,16 +357,29 @@ function step(ts){
       p.on+=((1-k)*0.85-p.on)*0.06;
     } else if(phase===6){
       p.on+=(0-p.on)*0.05;
-    } else {                            /* 글씨 */
-      p.tx=W/2+p.bx*C.z; p.ty=C.cy+p.by*C.z;
+    } else {                            /* 모양·글씨 */
+      p.tx = W/2 + p.bx*C.z + Math.sin(T/1500+p.ph)*W*0.0038;
+      p.ty = C.cy + p.by*C.z + Math.cos(T/1850+p.ph*1.7)*H*0.0032;
       var ax0=p.tx-p.x, ay0=p.ty-p.y;
-      var near=1-Math.min(1,(Math.abs(ax0)+Math.abs(ay0))/90);
-      p.on+=((p.act?(0.25+0.75*near):0)-p.on)*0.09;
+      var near=1-Math.min(1,(Math.abs(ax0)+Math.abs(ay0))/110);
+      p.on+=((p.act?(0.10+0.90*near*near):0)-p.on)*0.075;
     }
 
     var ax=p.tx-p.x, ay=p.ty-p.y;
-    var sp=(phase===1)?0.030:(phase<=0?0.055:0.011);
-    p.vx=p.vx*0.86+ax*sp; p.vy=p.vy*0.86+ay*sp;
+    var sp;
+    if(phase===1) sp=0.030;
+    else if(phase<=0) sp=0.055;
+    else {
+      var age=T-p.mt, st=p.stag*820*SPD;
+      var kk=Math.min(1,Math.max(0,(age-st)/(640*SPD)));
+      sp=0.0022+0.0130*(kk*kk*(3-2*kk));
+    }
+    if(phase>=2){                       /* 곧바로 가지 않고 휘어 돈다 */
+      var d2=Math.sqrt(ax*ax+ay*ay);
+      if(d2>18){ var pf=Math.min(1,d2/430)*(p.stag-0.5)*0.40;
+        p.vx+=-ay/d2*pf; p.vy+= ax/d2*pf; }
+    }
+    p.vx=p.vx*0.885+ax*sp; p.vy=p.vy*0.885+ay*sp;
     p.x+=p.vx; p.y+=p.vy;
     if(p.on<0.02) continue;
 

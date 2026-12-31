@@ -149,7 +149,7 @@ html,body{margin:0;padding:0;height:100%;background:#05080f;overflow:hidden;
   <p class="hint">복사한 주소를 메신저에 붙여 보내시면, 받으신 분이 「열기」를 누르는 순간 드론이 날아오릅니다.<br>
   주소에 한글이 들어가도 영문·숫자로 바뀌어 담기므로 복사·붙여넣기로 안 깨집니다.<br>
   글은 이 기기 안에서만 처리됩니다. 밖으로 나가지 않습니다.</p>
-  <div class="ver">드론쇼 신년카드 <b style="color:#79b0ff">v3.8.0</b> &middot; 2027-01-01<br>60AI만들기</div>
+  <div class="ver">드론쇼 신년카드 <b style="color:#79b0ff">v4.0.0</b> &middot; 2027-01-01<br>60AI만들기</div>
 </div>
 
 <script>
@@ -270,6 +270,40 @@ function sampleImg(im, k){
   for(var i=pts.length-1;i>0;i--){var j=(Math.random()*(i+1))|0,t=pts[i];pts[i]=pts[j];pts[j]=t;}
   return pts;
 }
+/* 네 줄을 한 자리에 고정해 두고, 줄마다 점을 따로 뽑는다
+   → 줄이 늘어나도 앞 줄은 한 점도 안 움직인다 (원 샷처럼 이어짐) */
+function sampleLines(lines, scale){
+  var w=Math.max(240,Math.round(W)), h=Math.max(240,Math.round(H));
+  off.width=w; off.height=h; octx.clearRect(0,0,w,h);
+  octx.textAlign='left'; octx.textBaseline='middle';
+  var base=Math.min(w*0.92,h*0.55);
+  var total=(lines.reduce(function(a,l){return a+l.k;},0) + 0.034*(lines.length-1))*scale;
+  var y=h/2-(base*total)/2, band=[];
+  for(var i=0;i<lines.length;i++){ var L=lines[i];
+    var fs=Math.round(base*L.k*scale);
+    octx.font='700 '+fs+'px '+FONTS[S.f];
+    var m=octx.measureText(L.t).width;
+    if(m>w*0.90){ fs=Math.round(fs*(w*0.90)/m); octx.font='700 '+fs+'px '+FONTS[S.f];
+                  m=octx.measureText(L.t).width; }
+    var red=redFlags(L.t), cx0=w/2-m/2;
+    y+=(base*L.k*scale)/2;
+    band.push([y-(base*L.k*scale)/2, y+(base*L.k*scale)/2]);
+    for(var ci=0;ci<L.t.length;ci++){
+      octx.fillStyle = red[ci] ? '#ff0000' : '#ffffff';
+      octx.fillText(L.t[ci], cx0, y); cx0+=octx.measureText(L.t[ci]).width; }
+    y+=(base*L.k*scale)/2+base*0.034*scale; }
+  var dat=octx.getImageData(0,0,w,h).data, ink=0;
+  for(var i=3;i<dat.length;i+=4) if(dat[i]>140) ink++;
+  var step=Math.max(2,Math.round(Math.sqrt(ink/Math.max(300,S.n))));
+  var out=[]; for(var i=0;i<lines.length;i++) out.push([]);
+  for(var yy=0;yy<h;yy+=step) for(var xx=0;xx<w;xx+=step){
+    var o4=(yy*w+xx)*4; if(dat[o4+3]<=140) continue;
+    for(var i=0;i<band.length;i++)
+      if(yy>=band[i][0]-2 && yy<=band[i][1]+2){ out[i].push([xx,yy,dat[o4+1]<110?1:0]); break; } }
+  for(var i=0;i<out.length;i++){ var q=out[i];
+    for(var j=q.length-1;j>0;j--){ var k2=(Math.random()*(j+1))|0,t2=q[j]; q[j]=q[k2]; q[k2]=t2; } }
+  return out;
+}
 function samplePoints(lines, scale){
   var w=Math.max(240,Math.round(W)), h=Math.max(240,Math.round(H));
   off.width=w; off.height=h; octx.clearRect(0,0,w,h);
@@ -321,23 +355,21 @@ var SPD=100/S.spd, TL={};
 function timeline(){
   TL={ flash:0, fade:0, dragon:120*SPD, lift:320*SPD,
        sheep:1800*SPD, zoom:2100*SPD,
-       w1:5000*SPD, w2:8200*SPD, w3:11400*SPD, w4:14600*SPD,
-       back:17800*SPD, last:19300*SPD, done:22100*SPD };
+       w1:5000*SPD, w2:8000*SPD, w3:11000*SPD, w4:14000*SPD,
+       back:17200*SPD, last:18600*SPD, done:21400*SPD };
 }
 timeline();
 
 var points=[], scenes=[], splash=[], rings=[], T=0, started=false, t0=0, phase=-1, sunMix=0;
-var NEAR={z:0.78,y:0.315}, ZFAR=0.40, YFAR=0.205;
+var NEAR={z:0.78,y:0.395}, ZFAR=0.40, YFAR=0.205;
 
 function buildScenes(){
   var sc=S.size/100;
   var K=[0.150,0.185,0.120,0.150];
-  var L1={t:S.l1,k:K[0]}, L2={t:S.l2,k:K[1]}, L3={t:S.l3,k:K[2]}, L4={t:S.l4,k:K[3]};
-  scenes=[ sampleImg(sheepImg, 0.95*NEAR.z),
-           samplePoints([L1], sc*NEAR.z),
-           samplePoints([L1,L2], sc*NEAR.z),
-           samplePoints([L1,L2,L3], sc*NEAR.z),
-           samplePoints([L1,L2,L3,L4], sc*NEAR.z) ];
+  var LP=sampleLines([{t:S.l1,k:K[0]},{t:S.l2,k:K[1]},{t:S.l3,k:K[2]},{t:S.l4,k:K[3]}], sc*NEAR.z);
+  var acc=[];
+  scenes=[ sampleImg(sheepImg, 0.95*NEAR.z) ];
+  for(var li=0;li<4;li++){ acc=acc.concat(LP[li]); scenes.push(acc.slice()); }
   var mx=300; for(var i=0;i<scenes.length;i++) mx=Math.max(mx,scenes[i].length);
   var n=Math.min(mx, S.n);
   if(points.length!==n){ points=[]; for(var i=0;i<n;i++) points.push(newDrone(i,n)); }
@@ -349,13 +381,20 @@ function newDrone(i,n){
            d:Math.random(), u:i/n, ph:Math.random()*6.28, on:0, act:1,
            ck:pickCol(), ck2:'gold', cf:0, fix:null, stag:Math.random(), mt:0 };
 }
-function assign(si){
-  var pts=scenes[si], cw=off.width, ch=off.height;
+function assign(si, fade){
+  var pts=scenes[si], cw=off.width, ch=off.height, C0=cam();
   for(var i=0;i<points.length;i++){ var p=points[i];
+    var wasAct=p.act;
     if(i<pts.length){ p.bx=pts[i][0]-cw/2; p.by=pts[i][1]-ch/2; p.act=1; p.fix=pts[i][2]?'red':null; }
     else { p.bx=(Math.random()-0.5)*cw*1.6; p.by=ch*0.9+Math.random()*ch*0.4; p.act=0; p.fix=null; }
     p.mt=T;
     p.stag=0.22*Math.random() + 0.78*Math.min(1,Math.max(0,(p.bx+cw*0.5)/cw));
+    /* 새로 켜지는 드론은 제자리에서 서서히 밝아지게 */
+    if(fade && p.act && !wasAct){
+      p.x = W/2 + p.bx*C0.z + (Math.random()-0.5)*16;
+      p.y = C0.cy + p.by*C0.z + (Math.random()-0.5)*16;
+      p.tx=p.x; p.ty=p.y; p.vx=0; p.vy=0; p.on=0;
+    }
   }
 }
 function cam(){
@@ -418,10 +457,10 @@ function step(ts){
   if(phase===0 && T>TL.lift){ phase=1; var h=dragonHead(T);
     splashBurst(h.x,H*LAKE,110,true); }
   if(phase===1 && T>TL.sheep){ phase=2; assign(0); }
-  if(phase===2 && T>TL.w1){ phase=3; fireworks('bloom'); assign(1); }
-  if(phase===3 && T>TL.w2){ phase=4; assign(2); }
-  if(phase===4 && T>TL.w3){ phase=41; assign(3); }
-  if(phase===41 && T>TL.w4){ phase=42; assign(4); }
+  if(phase===2 && T>TL.w1){ phase=3; fireworks('bloom'); assign(1,1); }
+  if(phase===3 && T>TL.w2){ phase=4; assign(2,1); }
+  if(phase===4 && T>TL.w3){ phase=41; assign(3,1); }
+  if(phase===41 && T>TL.w4){ phase=42; assign(4,1); }
   if(phase===42 && T>TL.back) phase=5;
   if(phase===5 && T>TL.last){ phase=7; splashBurst(W*0.5,H*LAKE,60,true); fireworks('willow'); assign(4); }
 
